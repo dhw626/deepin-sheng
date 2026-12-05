@@ -1,0 +1,40 @@
+name: Build Deepin RootFS (sheng)
+
+on:
+  workflow_dispatch:
+    inputs:
+      iso_url:
+        description: 'deepin arm64 ISO'
+        default: 'https://cdimage.deepin.com/releases/23.1/arm64/deepin-desktop-community-23.1-arm64.iso'
+      image_size:
+        description: 'rootfs.img 大小'
+        default: '16G'
+      user_name:
+        description: '普通用户名'
+        default: 'sheng'
+      user_pass:
+        description: '密码（用户与 root）'
+        default: 'password'
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: sudo -E bash build.sh
+        env:
+          ISO_URL: ${{ inputs.iso_url }}
+          IMAGE_SIZE: ${{ inputs.image_size }}
+          USER_NAME: ${{ inputs.user_name }}
+          USER_PASS: ${{ inputs.user_pass }}
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: deepin-rootfs-sheng
+          path: |
+            rootfs.sparse.img
+            rootfs.sparse.sha256
+          compression-level: 0
+          retention-days: 3
