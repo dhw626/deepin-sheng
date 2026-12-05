@@ -15,11 +15,14 @@ on:
       user_pass:
         description: '密码（用户与 root）'
         default: 'password'
+      mesa_mode:
+        description: 'report=只报告版本 / build=源码构建 upstream mesa / skip'
+        default: 'report'
 
 jobs:
   build:
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 120
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
       - name: Build
@@ -29,6 +32,7 @@ jobs:
           IMAGE_SIZE: ${{ inputs.image_size }}
           USER_NAME: ${{ inputs.user_name }}
           USER_PASS: ${{ inputs.user_pass }}
+          MESA_MODE: ${{ inputs.mesa_mode }}
       - name: Upload
         uses: actions/upload-artifact@v4
         with:
